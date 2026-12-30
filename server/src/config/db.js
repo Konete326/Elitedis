@@ -44,10 +44,12 @@ export async function connectDB({ throwOnError = true } = {}) {
   if (!connectionPromise) {
     connectionPromise = mongoose
       .connect(env.MONGODB_URI, {
-        maxPoolSize: 20,
-        minPoolSize: 2,
-        serverSelectionTimeoutMS: 5000,
+        maxPoolSize: 10,
+        minPoolSize: 0,
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
         socketTimeoutMS: 45000,
+        family: 4,
         autoIndex: !env.IS_PRODUCTION,
       })
       .then((m) => m.connection)

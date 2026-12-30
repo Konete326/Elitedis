@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import mongoose from 'mongoose';
 import { AppError } from '../middlewares/errorMiddleware.js';
+import { env } from './env.js';
 
 const tenantStorage = new AsyncLocalStorage();
 const connectionCache = new Map();
@@ -91,10 +92,13 @@ export async function getTenantConnection(uri) {
 
   const connectPromise = mongoose
     .createConnection(trimmed, {
-      maxPoolSize: 10,
-      minPoolSize: 1,
-      serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 15000,
+      connectTimeoutMS: 15000,
       socketTimeoutMS: 45000,
+      family: 4,
+      autoIndex: !env.IS_PRODUCTION,
     })
     .asPromise()
     .then(async (conn) => {
