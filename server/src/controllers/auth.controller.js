@@ -30,7 +30,7 @@ function setRefreshCookie(res, refreshToken) {
   res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
     secure: env.IS_PRODUCTION,
-    sameSite: env.IS_PRODUCTION ? 'strict' : 'lax',
+    sameSite: env.IS_PRODUCTION ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/v1/auth',
   });
@@ -138,7 +138,12 @@ export const refresh = asyncHandler(async (req, res) => {
 
 export const logout = asyncHandler(async (req, res) => {
   if (req.user?._id) await User.findByIdAndUpdate(req.user._id, { refreshTokenHash: null });
-  res.clearCookie('refreshToken', { path: '/api/v1/auth' });
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: env.IS_PRODUCTION,
+    sameSite: env.IS_PRODUCTION ? 'none' : 'lax',
+    path: '/api/v1/auth',
+  });
   res.status(200).json({ success: true, message: 'Signed out successfully.' });
 });
 

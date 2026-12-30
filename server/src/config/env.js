@@ -13,7 +13,7 @@ const nonEmpty = (name) =>
   z.string({ required_error: `${name} is required` }).trim().min(1, `${name} cannot be empty`);
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default(process.env.VERCEL ? 'production' : 'development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   MONGODB_URI: nonEmpty('MONGODB_URI'),
   JWT_ACCESS_SECRET: nonEmpty('JWT_ACCESS_SECRET').min(16, 'JWT_ACCESS_SECRET must be at least 16 characters'),
